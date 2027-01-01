@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sanvees Khulna — Live Sales & Inventory Hub</title>
+  <title>Sanvees Khulna — Live Sales, Monthly Report & Inventory Hub</title>
   <style>
     :root {
       --bg: #0b1120; --card: #111827; --card2: #1e293b; --border: #334155;
@@ -12,7 +12,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); padding: 18px; }
-    .wrap { max-width: 1320px; margin: 0 auto; }
+    .wrap { max-width: 1360px; margin: 0 auto; }
     .topbar {
       display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
       background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-bottom: 16px;
@@ -34,7 +34,7 @@
     button.danger { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
     button.mini { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
 
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px; }
     .kpi small { color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 700; }
     .kpi .val { font-size: 22px; font-weight: 900; margin-top: 6px; color: var(--accent); }
@@ -54,31 +54,34 @@
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     th { color: var(--muted); font-size: 11px; text-transform: uppercase; background: rgba(15,23,42,0.6); }
-    td input { width: 98px; padding: 6px 8px; font-size: 13px; text-align: right; }
+    td input { width: 96px; padding: 6px 8px; font-size: 13px; text-align: right; }
     .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
     .good { color: var(--green); }
     .warn-txt { color: var(--amber); }
     .total-row td { background: rgba(56,189,248,0.08); font-weight: 800; border-top: 2px solid var(--accent); }
 
-    .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
-    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
-    .logs { max-height: 280px; overflow-y: auto; }
-    .hidden { display: none !important; }
+    .month-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .mkpi { background: var(--card2); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; }
+    .mkpi small { font-size: 10px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .mkpi div { font-size: 17px; font-weight: 900; margin-top: 4px; color: var(--green); }
 
-    /* Modal */
+    .hidden { display: none !important; }
     .modal-bg {
       position: fixed; inset: 0; background: rgba(2,6,23,0.75);
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
-    .modal {
-      width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px;
-    }
+    .modal { width: 100%; max-width: 390px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
     .modal h3 { font-size: 17px; margin-bottom: 8px; }
     .modal p { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
     .modal input { width: 100%; margin-bottom: 10px; }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .actions, .admin-only, #adminModal { display: none !important; }
+      .panel, .topbar, .kpi, .mkpi { background: #fff; color: #000; border-color: #ccc; }
+    }
   </style>
 </head>
 <body>
@@ -89,7 +92,7 @@
         SANVEES BY TONY — Khulna Live Hub
         <span id="roleBadge" class="badge badge-view">VIEW ONLY</span>
       </h1>
-      <p id="syncHint">অন্যরা শুধু রিপোর্ট দেখবে; Admin Login করে Executive Add, Target Edit ও Save করতে পারবেন</p>
+      <p>Daily রিপোর্ট বসান → Save Day চাপুন → মাসের শেষে Monthly Report-এ পুরো মাসের হিসাব অটো তৈরি হবে</p>
     </div>
     <div class="actions">
       <input type="date" id="entryDate" class="admin-only" />
@@ -101,7 +104,7 @@
       <button id="adminLogoutBtn" class="danger hidden" onclick="logoutAdmin()">Lock View</button>
       <button class="success admin-only" onclick="saveDailyEntry()">Save Day</button>
       <button class="warn admin-only" onclick="copyShareLink()">Copy Viewer Link</button>
-      <button class="primary admin-only" onclick="exportCSV()">Export CSV</button>
+      <button class="primary" onclick="window.print()">Print Monthly</button>
     </div>
   </div>
 
@@ -164,29 +167,67 @@
     </div>
   </div>
 
-  <div class="two-col">
-    <div class="panel">
-      <h2>Branch Daily Report (KHULNA SALE REPORT)</h2>
-      <div class="inv-bar" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:0;">
-        <div><label>Daily Target</label><input type="number" id="brTarget" class="lockable" oninput="recalc()" /></div>
-        <div><label>Cash Sale</label><input type="number" id="brCash" class="lockable" oninput="recalc()" /></div>
-        <div><label>bKash</label><input type="number" id="brBkash" class="lockable" oninput="recalc()" /></div>
-        <div><label>Nagad</label><input type="number" id="brNagad" class="lockable" oninput="recalc()" /></div>
-        <div><label>Bank / Card</label><input type="number" id="brBank" class="lockable" oninput="recalc()" /></div>
-        <div><label>Expense</label><input type="number" id="brExpense" class="lockable" oninput="recalc()" /></div>
-        <div><label>Profit</label><input type="number" id="brProfit" class="lockable" oninput="recalc()" /></div>
-        <div><label>Net Revenue</label><input type="number" id="brNet" readonly style="color:var(--green);font-weight:800;" /></div>
+  <!-- BRANCH DAILY REPORT -->
+  <div class="panel">
+    <h2><span>Branch Daily Report Input (KHULNA SALE REPORT)</span></h2>
+    <div class="inv-bar" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:0;">
+      <div><label>Daily Target</label><input type="number" id="brTarget" class="lockable" oninput="recalc()" /></div>
+      <div><label>Cash Sale</label><input type="number" id="brCash" class="lockable" oninput="recalc()" /></div>
+      <div><label>bKash</label><input type="number" id="brBkash" class="lockable" oninput="recalc()" /></div>
+      <div><label>Nagad</label><input type="number" id="brNagad" class="lockable" oninput="recalc()" /></div>
+      <div><label>Bank / Card</label><input type="number" id="brBank" class="lockable" oninput="recalc()" /></div>
+      <div><label>Expense</label><input type="number" id="brExpense" class="lockable" oninput="recalc()" /></div>
+      <div><label>Profit</label><input type="number" id="brProfit" class="lockable" oninput="recalc()" /></div>
+      <div><label>Deposit</label><input type="number" id="brDeposit" class="lockable" oninput="recalc()" /></div>
+      <div><label>Net Revenue</label><input type="number" id="brNet" readonly style="color:var(--green);font-weight:800;" /></div>
+    </div>
+  </div>
+
+  <!-- MONTHLY REPORT (AUTO FROM DAILY ENTRIES) -->
+  <div class="panel">
+    <h2>
+      <span>Monthly Report (মাসের শেষে অটো সামারি)</span>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input type="month" id="reportMonth" onchange="renderMonthlyReport()" />
+        <button class="primary admin-only" onclick="exportMonthlyCSV()">Export Month CSV</button>
       </div>
+    </h2>
+
+    <div class="month-kpis">
+      <div class="mkpi"><small>Monthly Sale</small><div id="mSale">৳0</div></div>
+      <div class="mkpi"><small>Monthly Target</small><div id="mTarget" style="color:var(--accent);">৳0</div></div>
+      <div class="mkpi"><small>Completion %</small><div id="mRate">0.0%</div></div>
+      <div class="mkpi"><small>Invoices / Qty</small><div id="mInvQty" style="color:var(--text);">0 / 0</div></div>
+      <div class="mkpi"><small>Avg Bill</small><div id="mAvgBill" style="color:var(--accent);">৳0</div></div>
+      <div class="mkpi"><small>Avg / Product</small><div id="mAvgQty" style="color:var(--accent);">৳0</div></div>
+      <div class="mkpi"><small>Profit / Expense</small><div id="mProfExp" style="color:var(--amber);">৳0 / ৳0</div></div>
+      <div class="mkpi"><small>Deposit / Net Rev</small><div id="mDepNet">৳0 / ৳0</div></div>
     </div>
 
-    <div class="panel">
-      <h2>Saved Daily Logs</h2>
-      <div class="table-wrap logs">
-        <table>
-          <thead><tr><th>Date</th><th class="num">Sell</th><th class="num">Inv</th><th class="num">Qty</th><th class="num">Closing</th></tr></thead>
-          <tbody id="logsBody"></tbody>
-        </table>
-      </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th class="num">Target</th>
+            <th class="num">Daily Sale</th>
+            <th class="num">Rate %</th>
+            <th class="num">Invoices</th>
+            <th class="num">Qty</th>
+            <th class="num">Avg Bill</th>
+            <th class="num">Cash</th>
+            <th class="num">bKash</th>
+            <th class="num">Nagad</th>
+            <th class="num">Bank</th>
+            <th class="num">Expense</th>
+            <th class="num">Profit</th>
+            <th class="num">Deposit</th>
+            <th class="num">Closing</th>
+            <th class="admin-only">Del</th>
+          </tr>
+        </thead>
+        <tbody id="monthlyBody"></tbody>
+      </table>
     </div>
   </div>
 </div>
@@ -205,12 +246,9 @@
 </div>
 
 <script>
-  // 1) নিজের Admin PIN দিন
   const ADMIN_PIN = '1234';
-  // 2) Multi-device live sync-এর জন্য Firebase Realtime Database URL দিন (ঐচ্ছিক)
   const FIREBASE_DB_URL = '';
-
-  const STORAGE_KEY = 'SANVEES_KHULNA_LIVE_V2';
+  const STORAGE_KEY = 'SANVEES_KHULNA_MONTHLY_V3';
   let isAdmin = false;
 
   const BASELINE_MTD = {
@@ -228,24 +266,27 @@
       { name: 'ANTOR',  sell: 0, inv: 0, qty: 0, sellTarget: 400000, qtyTarget: 220 }
     ],
     inventory: { opening: 6072, inStock: 0, sellStock: 0, outStock: 0, exchangeAdd: 0, closing: 6072 },
-    branch: { target: 70000, cash: 0, bkash: 0, nagad: 0, bank: 0, expense: 0, profit: 0 },
+    branch: { target: 70000, cash: 0, bkash: 0, nagad: 0, bank: 0, expense: 0, profit: 0, deposit: 0 },
     logs: []
   };
 
   let appState = loadStateFromHash() || loadStateLocal();
-  document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10);
+  const todayStr = new Date().toISOString().slice(0, 10);
+  document.getElementById('entryDate').value = todayStr;
+  document.getElementById('reportMonth').value = todayStr.slice(0, 7);
 
   function loadStateLocal() {
-    try { return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
-    catch { return structuredClone(DEFAULT_STATE); }
+    try {
+      const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      return { ...structuredClone(DEFAULT_STATE), ...p, branch: { ...DEFAULT_STATE.branch, ...(p.branch || {}) } };
+    } catch { return structuredClone(DEFAULT_STATE); }
   }
 
   function loadStateFromHash() {
     const h = location.hash || '';
     if (!h.startsWith('#data=')) return null;
     try {
-      const json = decodeURIComponent(escape(atob(h.slice(6))));
-      const parsed = JSON.parse(json);
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(h.slice(6)))));
       localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
       return parsed;
     } catch { return null; }
@@ -266,56 +307,49 @@
       const r = await fetch(`${FIREBASE_DB_URL}/sanvees_khulna_live.json`);
       if (!r.ok) return;
       const d = await r.json();
-      if (d && Array.isArray(d.salesmen)) {
-        appState = d;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        render();
-      }
+      if (d && Array.isArray(d.salesmen)) { appState = d; localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); render(); }
     } catch {}
   }
-
   if (FIREBASE_DB_URL) { pullCloud(); setInterval(pullCloud, 4000); }
 
-  function openAdminModal() { document.getElementById('adminModal').classList.remove('hidden'); document.getElementById('pinInput').focus(); }
-  function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); document.getElementById('pinInput').value = ''; }
+  function openAdminModal() { adminModal.classList.remove('hidden'); pinInput.focus(); }
+  function closeAdminModal() { adminModal.classList.add('hidden'); pinInput.value = ''; }
   function verifyAdmin() {
-    if (document.getElementById('pinInput').value === ADMIN_PIN) {
-      isAdmin = true; closeAdminModal(); applyRoleUI(); render();
-    } else alert('ভুল PIN!');
+    if (pinInput.value === ADMIN_PIN) { isAdmin = true; closeAdminModal(); applyRoleUI(); render(); }
+    else alert('ভুল PIN!');
   }
   function logoutAdmin() { isAdmin = false; applyRoleUI(); render(); }
 
   function applyRoleUI() {
-    const badge = document.getElementById('roleBadge');
-    badge.textContent = isAdmin ? 'ADMIN EDIT' : 'VIEW ONLY';
-    badge.className = 'badge ' + (isAdmin ? 'badge-admin' : 'badge-view');
-    document.getElementById('adminLoginBtn').classList.toggle('hidden', isAdmin);
-    document.getElementById('adminLogoutBtn').classList.toggle('hidden', !isAdmin);
+    roleBadge.textContent = isAdmin ? 'ADMIN EDIT' : 'VIEW ONLY';
+    roleBadge.className = 'badge ' + (isAdmin ? 'badge-admin' : 'badge-view');
+    adminLoginBtn.classList.toggle('hidden', isAdmin);
+    adminLogoutBtn.classList.toggle('hidden', !isAdmin);
     document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
     document.querySelectorAll('.lockable').forEach(el => el.disabled = !isAdmin);
   }
 
   function addExecutive() {
     if (!isAdmin) return;
-    const name = document.getElementById('newExecName').value.trim().toUpperCase();
-    const sellTarget = Number(document.getElementById('newExecSellTarget').value) || 0;
-    const qtyTarget = Number(document.getElementById('newExecQtyTarget').value) || 0;
+    const name = newExecName.value.trim().toUpperCase();
+    const sellTarget = Number(newExecSellTarget.value) || 0;
+    const qtyTarget = Number(newExecQtyTarget.value) || 0;
     if (!name) return alert('নাম দিন');
     if (appState.salesmen.some(s => s.name === name)) return alert('এই নামে Executive ইতিমধ্যে আছে');
     appState.salesmen.push({ name, sell: 0, inv: 0, qty: 0, sellTarget, qtyTarget });
-    document.getElementById('newExecName').value = '';
+    newExecName.value = '';
     persist(); render();
   }
 
   function editTargets(idx) {
     if (!isAdmin) return;
     const exec = appState.salesmen[idx];
-    const sInput = prompt(`${exec.name} এর নতুন Sell Target (৳):`, exec.sellTarget);
-    if (sInput === null) return;
-    const qInput = prompt(`${exec.name} এর নতুন Qty Target (pcs):`, exec.qtyTarget);
-    if (qInput === null) return;
-    exec.sellTarget = Math.max(0, Number(sInput) || 0);
-    exec.qtyTarget = Math.max(0, Number(qInput) || 0);
+    const s = prompt(`${exec.name} এর নতুন Sell Target (৳):`, exec.sellTarget);
+    if (s === null) return;
+    const q = prompt(`${exec.name} এর নতুন Qty Target (pcs):`, exec.qtyTarget);
+    if (q === null) return;
+    exec.sellTarget = Math.max(0, Number(s) || 0);
+    exec.qtyTarget = Math.max(0, Number(q) || 0);
     persist(); render();
   }
 
@@ -331,7 +365,7 @@
     appState.salesmen[idx][field] = Number(val) || 0;
     const totalQty = appState.salesmen.reduce((s, r) => s + (Number(r.qty) || 0), 0);
     appState.inventory.sellStock = totalQty;
-    document.getElementById('invSell').value = totalQty;
+    invSell.value = totalQty;
     persist(); recalc();
   }
 
@@ -344,11 +378,12 @@
     invOut.value = inv.outStock; invExch.value = inv.exchangeAdd;
     const br = appState.branch;
     brTarget.value = br.target; brCash.value = br.cash; brBkash.value = br.bkash;
-    brNagad.value = br.nagad; brBank.value = br.bank; brExpense.value = br.expense; brProfit.value = br.profit;
+    brNagad.value = br.nagad; brBank.value = br.bank; brExpense.value = br.expense;
+    brProfit.value = br.profit; brDeposit.value = br.deposit;
   }
 
   function recalc() {
-    const mode = document.getElementById('viewMode').value;
+    const mode = viewMode.value;
     const inv = appState.inventory;
     inv.opening = Number(invOpening.value) || 0; inv.inStock = Number(invIn.value) || 0;
     inv.sellStock = Number(invSell.value) || 0; inv.outStock = Number(invOut.value) || 0;
@@ -357,38 +392,31 @@
     invClosing.value = inv.closing;
 
     const br = appState.branch;
-    brNet.value = (Number(brProfit.value) || 0) - (Number(brExpense.value) || 0);
+    br.target = Number(brTarget.value) || 0; br.cash = Number(brCash.value) || 0;
+    br.bkash = Number(brBkash.value) || 0; br.nagad = Number(brNagad.value) || 0;
+    br.bank = Number(brBank.value) || 0; br.expense = Number(brExpense.value) || 0;
+    br.profit = Number(brProfit.value) || 0; br.deposit = Number(brDeposit.value) || 0;
+    brNet.value = br.profit - br.expense;
 
     let sumSell = 0, sumInv = 0, sumQty = 0, sumST = 0, sumQT = 0;
 
     const rows = appState.salesmen.map((r, i) => {
       const base = mode === 'mtd' ? (BASELINE_MTD[r.name] || { sell: 0, qty: 0 }) : { sell: 0, qty: 0 };
       const sell = (Number(r.sell) || 0) + base.sell;
-      const inv = (Number(r.inv) || 0);
+      const invCnt = Number(r.inv) || 0;
       const qty = (Number(r.qty) || 0) + base.qty;
-      const avgInv = inv > 0 ? sell / inv : 0;
+      const avgInv = invCnt > 0 ? sell / invCnt : 0;
       const avgQty = qty > 0 ? sell / qty : 0;
       const sPct = r.sellTarget > 0 ? (sell / r.sellTarget) * 100 : 0;
       const qPct = r.qtyTarget > 0 ? (qty / r.qtyTarget) * 100 : 0;
-
-      sumSell += sell; sumInv += inv; sumQty += qty; sumST += r.sellTarget; sumQT += r.qtyTarget;
-
-      const sellCell = isAdmin
-        ? `<input type="number" value="${r.sell}" onchange="onRowChange(${i},'sell',this.value)" />`
-        : fmtMoney(sell);
-      const invCell = isAdmin
-        ? `<input type="number" value="${r.inv}" onchange="onRowChange(${i},'inv',this.value)" />`
-        : inv;
-      const qtyCell = isAdmin
-        ? `<input type="number" value="${r.qty}" onchange="onRowChange(${i},'qty',this.value)" />`
-        : qty;
+      sumSell += sell; sumInv += invCnt; sumQty += qty; sumST += r.sellTarget; sumQT += r.qtyTarget;
 
       return `
         <tr>
           <td><strong>${r.name}</strong></td>
-          <td class="num">${sellCell}</td>
-          <td class="num">${invCell}</td>
-          <td class="num">${qtyCell}</td>
+          <td class="num">${isAdmin ? `<input type="number" value="${r.sell}" onchange="onRowChange(${i},'sell',this.value)" />` : fmtMoney(sell)}</td>
+          <td class="num">${isAdmin ? `<input type="number" value="${r.inv}" onchange="onRowChange(${i},'inv',this.value)" />` : invCnt}</td>
+          <td class="num">${isAdmin ? `<input type="number" value="${r.qty}" onchange="onRowChange(${i},'qty',this.value)" />` : qty}</td>
           <td class="num">${fmtMoney(avgInv)}</td>
           <td class="num">${fmtMoney(avgQty)}</td>
           <td class="num">${fmtMoney(r.sellTarget)}</td>
@@ -438,38 +466,123 @@
     const sell = appState.salesmen.reduce((s, r) => s + (Number(r.sell) || 0), 0);
     const inv = appState.salesmen.reduce((s, r) => s + (Number(r.inv) || 0), 0);
     const qty = appState.salesmen.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+    const br = appState.branch;
+
+    const record = {
+      date, target: br.target, sell, inv, qty,
+      cash: br.cash, bkash: br.bkash, nagad: br.nagad, bank: br.bank,
+      expense: br.expense, profit: br.profit, deposit: br.deposit,
+      closing: appState.inventory.closing
+    };
+
     appState.logs = appState.logs.filter(x => x.date !== date);
-    appState.logs.unshift({ date, sell, inv, qty, closing: appState.inventory.closing });
+    appState.logs.push(record);
+    appState.logs.sort((a, b) => a.date.localeCompare(b.date));
+
     appState.inventory.opening = appState.inventory.closing;
     appState.inventory.inStock = 0; appState.inventory.sellStock = 0; appState.inventory.outStock = 0; appState.inventory.exchangeAdd = 0;
     appState.salesmen.forEach(r => { r.sell = 0; r.inv = 0; r.qty = 0; });
+    br.cash = 0; br.bkash = 0; br.nagad = 0; br.bank = 0; br.expense = 0; br.profit = 0; br.deposit = 0;
+
+    reportMonth.value = date.slice(0, 7);
     persist(); render();
-    alert(`${date} এর এন্ট্রি সেভ হয়েছে।`);
+    alert(`${date} এর রিপোর্ট Monthly Report-এ সেভ হয়েছে!`);
+  }
+
+  function deleteLog(date) {
+    if (!isAdmin) return;
+    if (!confirm(`${date} এর এন্ট্রি মুছবেন?`)) return;
+    appState.logs = appState.logs.filter(x => x.date !== date);
+    persist(); renderMonthlyReport();
+  }
+
+  function getMonthLogs() {
+    const m = reportMonth.value;
+    return appState.logs.filter(l => !m || l.date.startsWith(m));
+  }
+
+  function renderMonthlyReport() {
+    const logs = getMonthLogs();
+    const tot = logs.reduce((a, l) => {
+      a.target += l.target || 0; a.sell += l.sell || 0; a.inv += l.inv || 0; a.qty += l.qty || 0;
+      a.cash += l.cash || 0; a.bkash += l.bkash || 0; a.nagad += l.nagad || 0; a.bank += l.bank || 0;
+      a.expense += l.expense || 0; a.profit += l.profit || 0; a.deposit += l.deposit || 0;
+      a.closing = l.closing ?? a.closing;
+      return a;
+    }, { target: 0, sell: 0, inv: 0, qty: 0, cash: 0, bkash: 0, nagad: 0, bank: 0, expense: 0, profit: 0, deposit: 0, closing: appState.inventory.closing });
+
+    mSale.textContent = fmtMoney(tot.sell);
+    mTarget.textContent = fmtMoney(tot.target);
+    mRate.textContent = pct(tot.sell, tot.target);
+    mInvQty.textContent = `${tot.inv} / ${tot.qty}`;
+    mAvgBill.textContent = fmtMoney(tot.inv ? tot.sell / tot.inv : 0);
+    mAvgQty.textContent = fmtMoney(tot.qty ? tot.sell / tot.qty : 0);
+    mProfExp.textContent = `${fmtMoney(tot.profit)} / ${fmtMoney(tot.expense)}`;
+    mDepNet.textContent = `${fmtMoney(tot.deposit)} / ${fmtMoney(tot.profit - tot.expense)}`;
+
+    const bodyRows = logs.map(l => `
+      <tr>
+        <td>${l.date}</td>
+        <td class="num">${fmtMoney(l.target)}</td>
+        <td class="num">${fmtMoney(l.sell)}</td>
+        <td class="num">${pct(l.sell, l.target)}</td>
+        <td class="num">${l.inv}</td>
+        <td class="num">${l.qty}</td>
+        <td class="num">${fmtMoney(l.inv ? l.sell / l.inv : 0)}</td>
+        <td class="num">${fmtMoney(l.cash)}</td>
+        <td class="num">${fmtMoney(l.bkash)}</td>
+        <td class="num">${fmtMoney(l.nagad)}</td>
+        <td class="num">${fmtMoney(l.bank)}</td>
+        <td class="num">${fmtMoney(l.expense)}</td>
+        <td class="num">${fmtMoney(l.profit)}</td>
+        <td class="num">${fmtMoney(l.deposit)}</td>
+        <td class="num">${l.closing}</td>
+        <td class="admin-only"><button class="mini danger" onclick="deleteLog('${l.date}')">Del</button></td>
+      </tr>
+    `).join('');
+
+    monthlyBody.innerHTML = (bodyRows || '<tr><td colspan="16" style="text-align:center;color:var(--muted);">এই মাসে কোনো সেভ করা ডেইলি রিপোর্ট নেই</td></tr>') + `
+      <tr class="total-row">
+        <td>MONTH TOTAL</td>
+        <td class="num">${fmtMoney(tot.target)}</td>
+        <td class="num">${fmtMoney(tot.sell)}</td>
+        <td class="num">${pct(tot.sell, tot.target)}</td>
+        <td class="num">${tot.inv}</td>
+        <td class="num">${tot.qty}</td>
+        <td class="num">${fmtMoney(tot.inv ? tot.sell / tot.inv : 0)}</td>
+        <td class="num">${fmtMoney(tot.cash)}</td>
+        <td class="num">${fmtMoney(tot.bkash)}</td>
+        <td class="num">${fmtMoney(tot.nagad)}</td>
+        <td class="num">${fmtMoney(tot.bank)}</td>
+        <td class="num">${fmtMoney(tot.expense)}</td>
+        <td class="num">${fmtMoney(tot.profit)}</td>
+        <td class="num">${fmtMoney(tot.deposit)}</td>
+        <td class="num">${tot.closing}</td>
+        <td class="admin-only"></td>
+      </tr>
+    `;
+    applyRoleUI();
+  }
+
+  function exportMonthlyCSV() {
+    const logs = getMonthLogs();
+    const headers = ['Date','Target','Sale','Invoices','Qty','Cash','bKash','Nagad','Bank','Expense','Profit','Deposit','Closing'];
+    const lines = [headers.join(',')];
+    logs.forEach(l => lines.push([l.date,l.target,l.sell,l.inv,l.qty,l.cash,l.bkash,l.nagad,l.bank,l.expense,l.profit,l.deposit,l.closing].join(',')));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+    a.download = `monthly-report-${reportMonth.value || 'all'}.csv`;
+    a.click();
   }
 
   function copyShareLink() {
     const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(appState))));
     const url = `${location.origin}${location.pathname}#data=${encoded}`;
     navigator.clipboard?.writeText(url);
-    alert('Read-only Viewer Link কপি হয়েছে! (ছোট ডেটার জন্য কাজ করে; বড় ডেটায় Firebase URL দিন)');
+    alert('Read-only Viewer Link কপি হয়েছে!');
   }
 
-  function exportCSV() {
-    const lines = ['Salesman,Sell,Invoice,Qty,SellTarget,QtyTarget'];
-    appState.salesmen.forEach(r => lines.push([r.name, r.sell, r.inv, r.qty, r.sellTarget, r.qtyTarget].join(',')));
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
-    a.download = `sanvees-khulna-${entryDate.value}.csv`;
-    a.click();
-  }
-
-  function renderLogs() {
-    logsBody.innerHTML = appState.logs.map(l =>
-      `<tr><td>${l.date}</td><td class="num">${fmtMoney(l.sell)}</td><td class="num">${l.inv}</td><td class="num">${l.qty}</td><td class="num">${l.closing}</td></tr>`
-    ).join('') || '<tr><td colspan="5" style="color:var(--muted);text-align:center;">কোনো লগ নেই</td></tr>';
-  }
-
-  function render() { syncInputs(); recalc(); renderLogs(); applyRoleUI(); }
+  function render() { syncInputs(); recalc(); renderMonthlyReport(); applyRoleUI(); }
   render();
 </script>
 </body>
