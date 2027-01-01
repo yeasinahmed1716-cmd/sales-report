@@ -1,0 +1,403 @@
+HTML
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanvees Khulna — Unified Sales & Inventory App</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 18px; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-bottom: 16px;
+    }
+    .topbar h1 { font-size: 20px; font-weight: 800; }
+    .topbar p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input[type="date"], input[type="number"], select {
+      background: var(--card2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 12px; font-size: 13px; outline: none;
+    }
+    button { cursor: pointer; font-weight: 700; }
+    button.primary { background: var(--accent); color: #082f49; border: none; }
+    button.success { background: var(--green); color: #052e16; border: none; }
+    button.danger { background: rgba(239,68,68,0.18); color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 13px; padding: 14px 16px;
+    }
+    .kpi small { color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 700; }
+    .kpi .val { font-size: 22px; font-weight: 900; margin-top: 6px; color: var(--accent); }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .panel h2 { font-size: 15px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .inv-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px;
+      background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 14px;
+    }
+    .inv-bar label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .inv-bar input { width: 100%; margin: 0; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; background: rgba(15,23,42,0.6); }
+    td input { width: 105px; padding: 6px 8px; font-size: 13px; text-align: right; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .good { color: var(--green); }
+    .warn { color: var(--amber); }
+    .total-row td { background: rgba(56,189,248,0.08); font-weight: 800; border-top: 2px solid var(--accent); }
+
+    .two-col { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+    @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+    .logs { max-height: 280px; overflow-y: auto; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>SANVEES BY TONY — Khulna Sales & Inventory Hub</h1>
+      <p>শুধু Salesman Sell, Invoice ও Quantity বসান — Avg Invoice, Avg/Product, Target % ও Closing Stock অটো আপডেট হবে</p>
+    </div>
+    <div class="actions">
+      <input type="date" id="entryDate" />
+      <select id="viewMode" onchange="render()">
+        <option value="entry">Daily Entry (আজকের ইনপুট)</option>
+        <option value="mtd">Month-to-Date (ডিসেম্বর ২০২৬ + এন্ট্রি)</option>
+      </select>
+      <button class="success" onclick="saveDailyEntry()">Save Day Entry</button>
+      <button class="primary" onclick="exportCSV()">Export CSV</button>
+      <button class="danger" onclick="resetDefaults()">Reset</button>
+    </div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpis">
+    <div class="kpi"><small>Total Sell</small><div class="val" id="kpiSell">৳0</div><div class="sub" id="kpiTargetSub">Target: ৳0</div></div>
+    <div class="kpi"><small>Total Invoices</small><div class="val" id="kpiInv">0</div><div class="sub">Bills / Customers</div></div>
+    <div class="kpi"><small>Total Quantity</small><div class="val" id="kpiQty">0</div><div class="sub" id="kpiQtyTargetSub">Target: 0 pcs</div></div>
+    <div class="kpi"><small>Avg Invoice Sell</small><div class="val" id="kpiAvgInv">৳0</div><div class="sub">Sell ÷ Invoice</div></div>
+    <div class="kpi"><small>Avg per Product Sell</small><div class="val" id="kpiAvgQty">৳0</div><div class="sub">Sell ÷ Quantity</div></div>
+    <div class="kpi"><small>Closing Stock</small><div class="val" id="kpiStock">0</div><div class="sub" id="kpiStockSub">Opening: 0</div></div>
+  </div>
+
+  <!-- INVENTORY BAR -->
+  <div class="panel">
+    <h2>
+      <span>Inventory Sync (KHULNA INVENTORY)</span>
+      <span id="stockFormulaText" style="font-size:12px;color:var(--muted);">Opening + In - Sell - Out + Exchange</span>
+    </h2>
+    <div class="inv-bar">
+      <div><label>Opening Stock</label><input type="number" id="invOpening" oninput="recalc()" /></div>
+      <div><label>In Stock (+)</label><input type="number" id="invIn" oninput="recalc()" /></div>
+      <div><label>Sell Stock (Auto/Edit)</label><input type="number" id="invSell" oninput="recalc()" /></div>
+      <div><label>Out Stock (-)</label><input type="number" id="invOut" oninput="recalc()" /></div>
+      <div><label>Exchange Add (+)</label><input type="number" id="invExch" oninput="recalc()" /></div>
+      <div><label>Closing Stock</label><input type="number" id="invClosing" readonly style="color:var(--green);font-weight:800;" /></div>
+    </div>
+  </div>
+
+  <!-- SALESMAN TABLE -->
+  <div class="panel">
+    <h2>
+      <span>Salesman Performance (Auto Avg Invoice & Avg per Product)</span>
+      <span style="font-size:12px;color:var(--muted);">Sell, Invoice, Qty বদলালেই হিসাব হবে</span>
+    </h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Salesman</th>
+            <th class="num">Sell (৳)</th>
+            <th class="num">Invoice</th>
+            <th class="num">Quantity</th>
+            <th class="num">Avg Invoice Sell</th>
+            <th class="num">Avg / Product</th>
+            <th class="num">Sell Target (৳)</th>
+            <th class="num">Sell %</th>
+            <th class="num">Qty Target</th>
+            <th class="num">Qty %</th>
+          </tr>
+        </thead>
+        <tbody id="salesBody"></tbody>
+      </table>
+    </div>
+    <p class="note">নোট: <strong>Month-to-Date</strong> মোডে আপনার Sheets-এর ডিসেম্বর ২০২৬ বেসলাইন (Sale ৳12,95,670, Qty 534, Invoice 339) + সেভ করা এন্ট্রি যোগ হয়ে দেখাবে।</p>
+  </div>
+
+  <div class="two-col">
+    <!-- BRANCH DAILY REPORT -->
+    <div class="panel">
+      <h2>Branch Daily Report (KHULNA SALE REPORT)</h2>
+      <div class="inv-bar" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:0;">
+        <div><label>Daily Target (৳)</label><input type="number" id="brTarget" oninput="recalc()" /></div>
+        <div><label>Cash Sale</label><input type="number" id="brCash" oninput="recalc()" /></div>
+        <div><label>bKash</label><input type="number" id="brBkash" oninput="recalc()" /></div>
+        <div><label>Nagad</label><input type="number" id="brNagad" oninput="recalc()" /></div>
+        <div><label>Bank / Card</label><input type="number" id="brBank" oninput="recalc()" /></div>
+        <div><label>Expense</label><input type="number" id="brExpense" oninput="recalc()" /></div>
+        <div><label>Profit</label><input type="number" id="brProfit" oninput="recalc()" /></div>
+        <div><label>Net Revenue</label><input type="number" id="brNet" readonly style="color:var(--green);font-weight:800;" /></div>
+      </div>
+    </div>
+
+    <!-- SAVED ENTRIES -->
+    <div class="panel">
+      <h2>Saved Daily Logs</h2>
+      <div class="table-wrap logs">
+        <table>
+          <thead>
+            <tr><th>Date</th><th class="num">Sell</th><th class="num">Inv</th><th class="num">Qty</th><th class="num">Closing</th></tr>
+          </thead>
+          <tbody id="logsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'SANVEES_KHULNA_UNIFIED_V1';
+
+  const BASELINE_MTD = {
+    salesmen: {
+      SOHANA: { sell: 344755, inv: 0, qty: 135, sellTarget: 550000, qtyTarget: 230 },
+      AHONA:  { sell: 405320, inv: 0, qty: 149, sellTarget: 550000, qtyTarget: 230 },
+      NOURIN: { sell: 208968, inv: 0, qty: 105, sellTarget: 300000, qtyTarget: 170 },
+      ANTOR:  { sell: 336073, inv: 0, qty: 145, sellTarget: 400000, qtyTarget: 220 }
+    },
+    branchInvoices: 339,
+    branchTarget: 1820000,
+    profit: 381419,
+    expense: 273320
+  };
+
+  const DEFAULT_STATE = {
+    salesmen: [
+      { name: 'SOHANA', sell: 0, inv: 0, qty: 0, sellTarget: 550000, qtyTarget: 230 },
+      { name: 'AHONA',  sell: 0, inv: 0, qty: 0, sellTarget: 550000, qtyTarget: 230 },
+      { name: 'NOURIN', sell: 0, inv: 0, qty: 0, sellTarget: 300000, qtyTarget: 170 },
+      { name: 'ANTOR',  sell: 0, inv: 0, qty: 0, sellTarget: 400000, qtyTarget: 220 }
+    ],
+    inventory: { opening: 6072, inStock: 0, sellStock: 0, outStock: 0, exchangeAdd: 0, closing: 6072 },
+    branch: { target: 70000, cash: 0, bkash: 0, nagad: 0, bank: 0, expense: 0, profit: 0 },
+    logs: []
+  };
+
+  let appState = loadState();
+  document.getElementById('entryDate').value = new Date().toISOString().slice(0, 10);
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return raw ? { ...DEFAULT_STATE, ...raw } : structuredClone(DEFAULT_STATE);
+    } catch { return structuredClone(DEFAULT_STATE); }
+  }
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  }
+
+  function fmtMoney(n) { return '৳' + Math.round(n || 0).toLocaleString('en-BD'); }
+  function pct(val, target) { return target > 0 ? ((val / target) * 100).toFixed(1) + '%' : '0.0%'; }
+
+  function syncInputsFromState() {
+    const inv = appState.inventory;
+    document.getElementById('invOpening').value = inv.opening;
+    document.getElementById('invIn').value = inv.inStock;
+    document.getElementById('invSell').value = inv.sellStock;
+    document.getElementById('invOut').value = inv.outStock;
+    document.getElementById('invExch').value = inv.exchangeAdd;
+
+    const br = appState.branch;
+    document.getElementById('brTarget').value = br.target;
+    document.getElementById('brCash').value = br.cash;
+    document.getElementById('brBkash').value = br.bkash;
+    document.getElementById('brNagad').value = br.nagad;
+    document.getElementById('brBank').value = br.bank;
+    document.getElementById('brExpense').value = br.expense;
+    document.getElementById('brProfit').value = br.profit;
+  }
+
+  function onRowChange(idx, field, val) {
+    appState.salesmen[idx][field] = Number(val) || 0;
+    const totalQty = appState.salesmen.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+    appState.inventory.sellStock = totalQty;
+    document.getElementById('invSell').value = totalQty;
+    persist();
+    recalc();
+  }
+
+  function recalc() {
+    const mode = document.getElementById('viewMode').value;
+
+    appState.inventory.opening = Number(document.getElementById('invOpening').value) || 0;
+    appState.inventory.inStock = Number(document.getElementById('invIn').value) || 0;
+    appState.inventory.sellStock = Number(document.getElementById('invSell').value) || 0;
+    appState.inventory.outStock = Number(document.getElementById('invOut').value) || 0;
+    appState.inventory.exchangeAdd = Number(document.getElementById('invExch').value) || 0;
+
+    const closing = appState.inventory.opening
+      + appState.inventory.inStock
+      - appState.inventory.sellStock
+      - appState.inventory.outStock
+      + appState.inventory.exchangeAdd;
+    appState.inventory.closing = closing;
+    document.getElementById('invClosing').value = closing;
+
+    const br = appState.branch;
+    br.target = Number(document.getElementById('brTarget').value) || 0;
+    br.cash = Number(document.getElementById('brCash').value) || 0;
+    br.bkash = Number(document.getElementById('brBkash').value) || 0;
+    br.nagad = Number(document.getElementById('brNagad').value) || 0;
+    br.bank = Number(document.getElementById('brBank').value) || 0;
+    br.expense = Number(document.getElementById('brExpense').value) || 0;
+    br.profit = Number(document.getElementById('brProfit').value) || 0;
+    const netRevenue = br.profit - br.expense;
+    document.getElementById('brNet').value = netRevenue;
+
+    let sumSell = 0, sumInv = 0, sumQty = 0, sumSellTarget = 0, sumQtyTarget = 0;
+
+    const rowsHtml = appState.salesmen.map((r, i) => {
+      const base = mode === 'mtd' ? BASELINE_MTD.salesmen[r.name] : { sell: 0, inv: 0, qty: 0 };
+      const sell = (Number(r.sell) || 0) + (base ? base.sell : 0);
+      const inv = (Number(r.inv) || 0) + (base ? base.inv : 0);
+      const qty = (Number(r.qty) || 0) + (base ? base.qty : 0);
+      const avgInv = inv > 0 ? sell / inv : 0;
+      const avgQty = qty > 0 ? sell / qty : 0;
+      const sPct = (sell / r.sellTarget) * 100;
+      const qPct = (qty / r.qtyTarget) * 100;
+
+      sumSell += sell; sumInv += inv; sumQty += qty;
+      sumSellTarget += r.sellTarget; sumQtyTarget += r.qtyTarget;
+
+      return `
+        <tr>
+          <td><strong>${r.name}</strong></td>
+          <td class="num"><input type="number" value="${r.sell}" onchange="onRowChange(${i},'sell',this.value)" /></td>
+          <td class="num"><input type="number" value="${r.inv}" onchange="onRowChange(${i},'inv',this.value)" /></td>
+          <td class="num"><input type="number" value="${r.qty}" onchange="onRowChange(${i},'qty',this.value)" /></td>
+          <td class="num">${fmtMoney(avgInv)}</td>
+          <td class="num">${fmtMoney(avgQty)}</td>
+          <td class="num">${fmtMoney(r.sellTarget)}</td>
+          <td class="num ${sPct >= 75 ? 'good' : 'warn'}">${sPct.toFixed(1)}%</td>
+          <td class="num">${r.qtyTarget}</td>
+          <td class="num ${qPct >= 75 ? 'good' : 'warn'}">${qPct.toFixed(1)}%</td>
+        </tr>
+      `;
+    }).join('');
+
+    const totalAvgInv = sumInv > 0 ? sumSell / sumInv : 0;
+    const totalAvgQty = sumQty > 0 ? sumSell / sumQty : 0;
+
+    document.getElementById('salesBody').innerHTML = rowsHtml + `
+      <tr class="total-row">
+        <td>TOTAL</td>
+        <td class="num">${fmtMoney(sumSell)}</td>
+        <td class="num">${sumInv}</td>
+        <td class="num">${sumQty}</td>
+        <td class="num">${fmtMoney(totalAvgInv)}</td>
+        <td class="num">${fmtMoney(totalAvgQty)}</td>
+        <td class="num">${fmtMoney(sumSellTarget)}</td>
+        <td class="num">${pct(sumSell, sumSellTarget)}</td>
+        <td class="num">${sumQtyTarget}</td>
+        <td class="num">${pct(sumQty, sumQtyTarget)}</td>
+      </tr>
+    `;
+
+    document.getElementById('kpiSell').textContent = fmtMoney(sumSell);
+    document.getElementById('kpiTargetSub').textContent = `Target: ${fmtMoney(sumSellTarget)} (${pct(sumSell, sumSellTarget)})`;
+    document.getElementById('kpiInv').textContent = sumInv;
+    document.getElementById('kpiQty').textContent = sumQty;
+    document.getElementById('kpiQtyTargetSub').textContent = `Target: ${sumQtyTarget} pcs (${pct(sumQty, sumQtyTarget)})`;
+    document.getElementById('kpiAvgInv').textContent = fmtMoney(totalAvgInv);
+    document.getElementById('kpiAvgQty').textContent = fmtMoney(totalAvgQty);
+    document.getElementById('kpiStock').textContent = closing;
+    document.getElementById('kpiStockSub').textContent = `Opening: ${appState.inventory.opening}`;
+
+    persist();
+  }
+
+  function saveDailyEntry() {
+    const date = document.getElementById('entryDate').value || new Date().toISOString().slice(0, 10);
+    const sell = appState.salesmen.reduce((s, r) => s + (Number(r.sell) || 0), 0);
+    const inv = appState.salesmen.reduce((s, r) => s + (Number(r.inv) || 0), 0);
+    const qty = appState.salesmen.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+
+    appState.logs = appState.logs.filter(x => x.date !== date);
+    appState.logs.unshift({ date, sell, inv, qty, closing: appState.inventory.closing });
+    appState.inventory.opening = appState.inventory.closing;
+    appState.inventory.inStock = 0;
+    appState.inventory.sellStock = 0;
+    appState.inventory.outStock = 0;
+    appState.inventory.exchangeAdd = 0;
+    appState.salesmen.forEach(r => { r.sell = 0; r.inv = 0; r.qty = 0; });
+
+    persist();
+    render();
+    alert(`${date} এর রিপোর্ট সেভ হয়েছে এবং Opening Stock ${appState.inventory.opening}-এ আপডেট হয়েছে।`);
+  }
+
+  function exportCSV() {
+    const headers = ['Salesman','Sell','Invoice','Qty','SellTarget','QtyTarget'];
+    const lines = [headers.join(',')];
+    appState.salesmen.forEach(r => lines.push([r.name, r.sell, r.inv, r.qty, r.sellTarget, r.qtyTarget].join(',')));
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `sanvees-khulna-${document.getElementById('entryDate').value}.csv`;
+    a.click();
+  }
+
+  function resetDefaults() {
+    if (!confirm('সব লোকাল ডেটা রিসেট করবেন?')) return;
+    appState = structuredClone(DEFAULT_STATE);
+    persist();
+    render();
+  }
+
+  function renderLogs() {
+    document.getElementById('logsBody').innerHTML = appState.logs.map(l => `
+      <tr>
+        <td>${l.date}</td>
+        <td class="num">${fmtMoney(l.sell)}</td>
+        <td class="num">${l.inv}</td>
+        <td class="num">${l.qty}</td>
+        <td class="num">${l.closing}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="5" style="color:var(--muted);text-align:center;">এখনও কোনো ডেইলি লগ সেভ হয়নি</td></tr>';
+  }
+
+  function render() {
+    syncInputsFromState();
+    recalc();
+    renderLogs();
+  }
+
+  render();
+</script>
+</body>
+</html>
